@@ -23,7 +23,7 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
 {
     _alertesTimer = new QTimer(this);
 
-    connect(_alertesTimer, SIGNAL(timeout()), this, SLOT(do_payments_to_employee()));
+
 
     //ALERT_QUANTITY_TIME_INTERVAL
     QString strQuery("SELECT valeur_configuration FROM configurations");
@@ -51,8 +51,7 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
         {
             aConfigurationRecord = query.record();
 
-            _alertesTimeIntervall = 1000 *
-                                    GET_SQL_RECORD_DATA(aConfigurationRecord,
+            _alertesTimeIntervall = GET_SQL_RECORD_DATA(aConfigurationRecord,
                                                         "valeur_configuration").toInt();
             //qDebug() << "_alertesTimeIntervall: " << _alertesTimeIntervall;
         }
@@ -111,6 +110,9 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
                         "yerith_erp_3 HR payment folder " << query.lastError();
         }
     }
+
+
+    connect(_alertesTimer, SIGNAL(timeout()), this, SLOT(do_payments_to_employee()));
 
 
     do_payments_to_employee();
@@ -181,7 +183,7 @@ _PayGroup * YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::create_a_pay_group(QSt
 }
 
 
-double YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___Employes()
+bool YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___Employes()
 {
     bool retValue = false;
 
@@ -190,7 +192,7 @@ double YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___E
 
     QSetIterator<_Employee *> an_Employee_iterator(set_of_employee);
 
-    QDEBUG_STRING_OUTPUT_2_N("NUMBER OF EMPLOYEES",
+    QDEBUG_STRING_OUTPUT_2_N("calculer___salaire__DES___Employes; NUMBER OF EMPLOYEES",
                               set_of_employee.size());
 
 
@@ -314,8 +316,8 @@ double YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___E
 //
                         a_group_of_employee = Current_groupe__dun_employe__LIST.at(k).trimmed();
 
-//                        QDEBUG_STRING_OUTPUT_2("a group of pay", groupe_de_paie_hr);
-//                        groupe_de_payes.insert(groupe_de_paie_hr);
+                        QDEBUG_STRING_OUTPUT_2("a group of pay", groupe_de_paie_hr);
+                        groupe_de_payes.insert(groupe_de_paie_hr);
                     }
                 }
             }
@@ -340,10 +342,13 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::naviguer___SUR__TOUS___DES___
     QSqlQuery a_sql_query;
 
 
+//    QDEBUG_STRING_OUTPUT_2("naviguer___SUR__TOUS___DES___employes; query", query);
+
+
     int querySize = YerothERPAlertUtils::execQuery(a_sql_query,
                                                    query);
 
-//    QDEBUG_STRING_OUTPUT_2_N("querySize", querySize);
+    QDEBUG_STRING_OUTPUT_2_N("naviguer___SUR__TOUS___DES___employes; querySize", querySize);
 
     if (querySize > 0)
     {
@@ -355,7 +360,6 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::naviguer___SUR__TOUS___DES___
 
             an_employee_RECORD = new _Employee;
 
-
             an_employee_RECORD->_nom_entreprise =
                             GET_SQL_RECORD_DATA(a_qsql_record,
                                                 YerothDatabaseTableColumn::NOM_ENTREPRISE);
@@ -366,13 +370,25 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::naviguer___SUR__TOUS___DES___
 
             an_employee_RECORD->set__Employee_GROUP(Employe_Group);
 
+
             _nom_emtreprise__TO__groupe_demploye
                 .insert(an_employee_RECORD->_nom_entreprise,
                         Employe_Group);
 
+
             if (check___validity__OF_EMPLOYEE_Group_Appartenance(an_employee_RECORD))
             {
-                set_of_employee.insert(an_employee_RECORD);
+                an_employee_RECORD->print();
+
+                bool already_contains = _Employee::yri_set_contains(set_of_employee, an_employee_RECORD);
+
+//                bool already_contains = set_of_employee.contains(an_employee_RECORD);
+//                QDEBUG_STRING_OUTPUT_2_BOOL("already_contains", already_contains);
+
+                if (! already_contains)
+                {
+                    set_of_employee.insert(an_employee_RECORD);
+                }
             }
         }
     }

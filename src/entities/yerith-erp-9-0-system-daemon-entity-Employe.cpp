@@ -38,3 +38,33 @@ void _Employee::set__Employee_GROUP(QString groupes_dun_employe)
 
     _groupe_dun_employe__LIST = a___groupes_dun_employe.split("*", Qt::SkipEmptyParts);
 }
+
+
+bool _Employee::yri_set_contains(QSet<_Employee *> &_set_of_employee, _Employee *anEmployee)
+{
+    if (0 == anEmployee)
+    {
+        return false;
+    }
+
+    _Employee *first_Employee = 0;
+
+    QSetIterator<_Employee *> an_Employee_iterator(_set_of_employee);
+
+    while (an_Employee_iterator.hasNext())
+    {
+        first_Employee = an_Employee_iterator.next();
+
+        if (0 != first_Employee)
+        {
+            if (first_Employee->_nom_entreprise == anEmployee->_nom_entreprise)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+
