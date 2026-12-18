@@ -628,6 +628,7 @@ obj/yerith-erp-9-0-system-daemon-entity-Employe.o: src/entities/yerith-erp-9-0-s
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
 		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
+		src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp \
 		obj/yerith-erp-9-0-system-daemon.gch/c++
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-9-0-system-daemon-entity-Employe.o src/entities/yerith-erp-9-0-system-daemon-entity-Employe.cpp
 

@@ -8,6 +8,7 @@
 
 #include "src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp"
 
+#include "src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp"
 
 #include "src/utils/yerith-erp-9-0-system-daemon-utils.hpp"
 
@@ -22,7 +23,10 @@ double _Employee::get_salary_for_today()
     {
         it.next();
 
-        employee_Salary += it.value();
+        if (_PayGroup::check___validity__OF_EMPLOYEE_Group_Appartenance(it.key(), this))
+        {
+            employee_Salary += it.value();
+        }
     }
 
     return employee_Salary;

@@ -51,8 +51,8 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
         {
             aConfigurationRecord = query.record();
 
-            _alertesTimeIntervall = GET_SQL_RECORD_DATA(aConfigurationRecord,
-                                                        "valeur_configuration").toInt();
+            _alertesTimeIntervall = 1000 * GET_SQL_RECORD_DATA(aConfigurationRecord,
+                                                               "valeur_configuration").toInt();
             //qDebug() << "_alertesTimeIntervall: " << _alertesTimeIntervall;
         }
     }
@@ -115,9 +115,7 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
     connect(_alertesTimer, SIGNAL(timeout()), this, SLOT(do_payments_to_employee()));
 
 
-    do_payments_to_employee();
-
-    //do_backups() is called every _alertesTimeIntervall ms
+    //do_payments_to_employee() is called every _alertesTimeIntervall ms
     _alertesTimer->start(_alertesTimeIntervall);
 }
 
@@ -194,8 +192,8 @@ bool YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___Emp
 
     QSetIterator<_Employee *> an_Employee_iterator(set_of_employee);
 
-    QDEBUG_STRING_OUTPUT_2_N("calculer___salaire__DES___Employes; NUMBER OF EMPLOYEES",
-                              set_of_employee.size());
+//    QDEBUG_STRING_OUTPUT_2_N("calculer___salaire__DES___Employes; NUMBER OF EMPLOYEES",
+//                              set_of_employee.size());
 
 
     _PayGroup *a_pay_group = 0;
@@ -318,7 +316,7 @@ bool YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::calculer___salaire__DES___Emp
 //
                         a_group_of_employee = Current_groupe__dun_employe__LIST.at(k).trimmed();
 
-                        QDEBUG_STRING_OUTPUT_2("a group of pay", groupe_de_paie_hr);
+//                        QDEBUG_STRING_OUTPUT_2("a group of pay", groupe_de_paie_hr);
                         groupe_de_payes.insert(groupe_de_paie_hr);
                     }
                 }
@@ -350,7 +348,7 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::naviguer___SUR__TOUS___DES___
     int querySize = YerothERPAlertUtils::execQuery(a_sql_query,
                                                    query);
 
-    QDEBUG_STRING_OUTPUT_2_N("naviguer___SUR__TOUS___DES___employes; querySize", querySize);
+//    QDEBUG_STRING_OUTPUT_2_N("naviguer___SUR__TOUS___DES___employes; querySize", querySize);
 
     if (querySize > 0)
     {
@@ -457,33 +455,35 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
             {
                 an_Employee_ALREADY_PAID = true;
             }
-
-
-            if (! an_Employee_ALREADY_PAID)
+            else
             {
-                anEmployeeSalary += an_Employee->get_salary_for_today();
+                if (! an_Employee_ALREADY_PAID)
+                {
+                    anEmployeeSalary += an_Employee->get_salary_for_today();
 
-//            QDEBUG_STRING_OUTPUT_2_N("SALARY",
-//                                      anEmployeeSalary);
-                a_qsql_query.clear();
+                    QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SALARY",
+                                             anEmployeeSalary);
 
-                QString query = QString("INSERT into %1 (%2, %3, %4) values ('%5', '%6', '%7')")
-                .arg(YerothERPDatabase::SALAIRES,
-                     YerothDatabaseTableColumn::DATE_JOUR_DE_PAYE,
-                     YerothDatabaseTableColumn::MONTANT_PAYE,
-                     YerothDatabaseTableColumn::NOM_ENTREPRISE,
-                     DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
-                     QString::number(anEmployeeSalary),
-                     an_Employee->_nom_entreprise);
+                    a_qsql_query.clear();
+
+                    QString query = QString("INSERT into %1 (%2, %3, %4) values ('%5', '%6', '%7')")
+                    .arg(YerothERPDatabase::SALAIRES,
+                         YerothDatabaseTableColumn::DATE_JOUR_DE_PAYE,
+                         YerothDatabaseTableColumn::MONTANT_PAYE,
+                         YerothDatabaseTableColumn::NOM_ENTREPRISE,
+                         DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
+                         QString::number(anEmployeeSalary),
+                         an_Employee->_nom_entreprise);
 
 //            QDEBUG_STRING_OUTPUT_2("query SALAIRES",
 //                                    query);
 
-                int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
-                        query);
+                    int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
+                            query);
 
 //            QDEBUG_STRING_OUTPUT_2_N("INSERT into SALAIRES -- querySize",
 //                                      querySize);
+                }
             }
         }
     }
