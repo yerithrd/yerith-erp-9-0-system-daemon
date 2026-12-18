@@ -373,69 +373,34 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::naviguer___SUR__TOUS___DES___
             an_employee_RECORD->set__Employee_GROUP(Employe_Group);
 
 
-            _nom_emtreprise__TO__groupe_demploye
+            _nom_entreprise__TO__groupe_demploye
                 .insert(an_employee_RECORD->_nom_entreprise,
                         Employe_Group);
 
+            QString current_employee_group_name;
 
-            if (check___validity__OF_EMPLOYEE_Group_Appartenance(an_employee_RECORD))
+            for (uint i = 0; i < an_employee_RECORD->_groupe_dun_employe__LIST.size(); ++i)
             {
-                an_employee_RECORD->print();
+                current_employee_group_name = an_employee_RECORD->_groupe_dun_employe__LIST.at(i);
 
-                bool already_contains = _Employee::yri_set_contains(set_of_employee, an_employee_RECORD);
+                if (_PayGroup::check___validity__OF_EMPLOYEE_Group_Appartenance(current_employee_group_name,
+                                                                                an_employee_RECORD))
+                {
+//                    an_employee_RECORD->print();
 
-//                bool already_contains = set_of_employee.contains(an_employee_RECORD);
+                    bool already_contains = _Employee::yri_set_contains(set_of_employee, an_employee_RECORD);
+
 //                QDEBUG_STRING_OUTPUT_2_BOOL("already_contains", already_contains);
 
-                if (! already_contains)
-                {
-                    set_of_employee.insert(an_employee_RECORD);
+                    if (! already_contains)
+                    {
+                        set_of_employee.insert(an_employee_RECORD);
+                    }
                 }
             }
+
         }
     }
-}
-
-
-bool YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::
-        check___validity__OF_EMPLOYEE_Group_Appartenance(_Employee *an_employee_RECORD)
-{
-    bool authorized_payment = false;
-
-    if (0 == an_employee_RECORD)
-    {
-        return authorized_payment;
-    }
-
-//    QDEBUG_STRING_OUTPUT_2("GET_CURRENT_STRING_DATE",
-//                            GET_CURRENT_STRING_DATE);
-
-    QString query = QString("SELECT id FROM %1 WHERE %2 = '%3' AND %4 <= '%5' AND '%6' <= %7")
-                        .arg(YerothERPDatabase::PERIODES_DAPPARTENANCE_GROUPES_DE_PAIE_HR,
-                             YerothDatabaseTableColumn::NOM_ENTREPRISE,
-                             an_employee_RECORD->_nom_entreprise,
-                             YerothDatabaseTableColumn::DATE_DE_DEBUT_DAPPARTENANCE,
-                             DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
-                             DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
-                             YerothDatabaseTableColumn::DATE_DE_FIN_DAPPARTENANCE);
-
-//    QDEBUG_STRING_OUTPUT_2("query",
-//                            query);
-
-    QSqlQuery a_sql_query;
-
-    int querySize = YerothERPAlertUtils::execQuery(a_sql_query,
-                                                   query);
-
-//    QDEBUG_STRING_OUTPUT_2_N("querySize",
-//                              querySize);
-
-    if (querySize > 0)
-    {
-        authorized_payment = true;
-    }
-
-    return authorized_payment;
 }
 
 
@@ -467,7 +432,7 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
         an_Employee = an_Employee_iterator.next();
 
-        QDEBUG_STRING_OUTPUT_2("EMPLOYEE", an_Employee->_nom_entreprise);
+        QDEBUG_STRING_OUTPUT_2("do_payments_to_employee; EMPLOYEE", an_Employee->_nom_entreprise);
 
         if (0 != an_Employee)
         {
@@ -485,7 +450,7 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
             int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
                                                            query);
 
-            QDEBUG_STRING_OUTPUT_2_N("SELECT SALAIRES -- querySize",
+            QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SELECT SALAIRES -- querySize",
                                       querySize);
 
             if (querySize > 0)

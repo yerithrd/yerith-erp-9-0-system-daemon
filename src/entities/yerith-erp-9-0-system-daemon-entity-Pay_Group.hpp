@@ -26,6 +26,10 @@ public:
 
     double apply_an_Employee_PAYMENT(_Employee *anEmployee);
 
+    static bool check___validity__OF_EMPLOYEE_Group_Appartenance(QString    employee_group_name,
+                                                                 _Employee *anEmployee);
+
+
     double monthly_amount;
 
     double montly_taxes;

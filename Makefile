@@ -617,6 +617,9 @@ obj/yerith-erp-9-0-system-daemon-entity-Pay_Group.o: src/entities/yerith-erp-9-0
 		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
+		src/yerith-erp-9-0-system-daemon-database.hpp \
+		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/utils/yerith-erp-database-table-column.hpp \
 		obj/yerith-erp-9-0-system-daemon.gch/c++
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-9-0-system-daemon-entity-Pay_Group.o src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.cpp
 

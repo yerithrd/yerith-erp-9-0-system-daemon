@@ -45,8 +45,6 @@ protected:
 
     void naviguer___SUR__TOUS___DES___employes();
 
-    bool check___validity__OF_EMPLOYEE_Group_Appartenance(_Employee *an_employee_RECORD);
-
 
     QString _DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT;
 
@@ -63,7 +61,7 @@ public:
 
     QMap<QString, QString> _groupe_demploye__TO__groupe_de_paye;
 
-    QMap<QString, QString> _nom_emtreprise__TO__groupe_demploye;
+    QMap<QString, QString> _nom_entreprise__TO__groupe_demploye;
 
 };
 
