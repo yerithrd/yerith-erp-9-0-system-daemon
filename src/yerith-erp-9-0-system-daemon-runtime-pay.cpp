@@ -155,6 +155,8 @@ _PayGroup * YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::create_a_pay_group(QSt
             new_pay_group = new _PayGroup;
 
 
+            new_pay_group->_designation = a_pay_group_name;
+
             new_pay_group->montly_pay_date =
                     GET_SQL_RECORD_DATA(a_pay_group_qsql_record,
                                         YerothDatabaseTableColumn::JOUR_DE_PAIE_DU_MOIS).toUInt();
