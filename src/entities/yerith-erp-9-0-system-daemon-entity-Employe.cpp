@@ -25,9 +25,17 @@ double _Employee::get_salary_for_today()
 
         if (_PayGroup::check___validity__OF_EMPLOYEE_Group_Appartenance(it.key(), this))
         {
+//            QDEBUG_STRING_OUTPUT_2_N("_Employee::get_salary_for_today; it.value()", it.value());
             employee_Salary += it.value();
         }
+        else
+        {
+            QDEBUG_STRING_OUTPUT_2("_PayGroup::check___validity__OF_EMPLOYEE_Group_Appartenance is FALSE",
+                                    QString("Employee: %1").arg(_nom_entreprise));
+        }
     }
+
+//    QDEBUG_STRING_OUTPUT_2_N("_Employee::get_salary_for_today", employee_Salary);
 
     return employee_Salary;
 }

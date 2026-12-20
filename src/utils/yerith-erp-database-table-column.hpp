@@ -20,6 +20,9 @@ public:
 
     YERITH_CLASS_OPERATORS
 
+    static const QString ANNEE;
+
+    static const QString MOIS;
 
     static const QString YRI_Not_PHYSICAL_ASSET_STOCK_DEPARTMENT;
 

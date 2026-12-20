@@ -37,8 +37,6 @@ public:
     QString authorized_site;
 
     QString _designation;
-
-    uint montly_pay_date;
 };
 
 

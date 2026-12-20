@@ -130,10 +130,8 @@ _PayGroup * YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::create_a_pay_group(QSt
 
     _PayGroup *new_pay_group = 0;
 
-    QString pay_group_sql_stmt = QString("SELECT * FROM %1 WHERE %2 = '%3' AND %4 = '%5';")
+    QString pay_group_sql_stmt = QString("SELECT * FROM %1 WHERE %2 = '%3';")
                                     .arg(YerothERPDatabase::GROUPES_DE_PAIE_hr,
-                                         YerothDatabaseTableColumn::JOUR_DE_PAIE_DU_MOIS,
-                                         QString::number(GET_CURRENT_DATE.day()),
                                          YerothDatabaseTableColumn::DESIGNATION,
                                          a_pay_group_name);
 
@@ -154,10 +152,6 @@ _PayGroup * YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::create_a_pay_group(QSt
 
 
             new_pay_group->_designation = a_pay_group_name;
-
-            new_pay_group->montly_pay_date =
-                    GET_SQL_RECORD_DATA(a_pay_group_qsql_record,
-                                        YerothDatabaseTableColumn::JOUR_DE_PAIE_DU_MOIS).toUInt();
 
             new_pay_group->authorized_site =
                     GET_SQL_RECORD_DATA(a_pay_group_qsql_record,
@@ -424,13 +418,24 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
     QSetIterator<_Employee *> an_Employee_iterator(set_of_employee);
 
+
+    QString annee_courante = QString::number(GET_CURRENT_DATE.year());
+
+    QString mois_courant = QString::number(GET_CURRENT_DATE.month());
+
+
+//    QDEBUG_STRING_OUTPUT_2("annee_courante", annee_courante);
+//
+//    QDEBUG_STRING_OUTPUT_2("mois_courant", mois_courant);
+
+
     while (an_Employee_iterator.hasNext())
     {
         anEmployeeSalary = 0.0;
 
         an_Employee = an_Employee_iterator.next();
 
-        QDEBUG_STRING_OUTPUT_2("do_payments_to_employee; EMPLOYEE", an_Employee->_nom_entreprise);
+//        QDEBUG_STRING_OUTPUT_2("do_payments_to_employee; EMPLOYEE", an_Employee->_nom_entreprise);
 
         if (0 != an_Employee)
         {
@@ -438,18 +443,21 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
             a_qsql_query.clear();
 
-            QString query = QString("SELECT id from %1 where %2<='%3' AND %4='%5'")
+
+            QString query = QString("SELECT id from %1 where %2='%3' AND %4='%5' AND %6='%7'")
             .arg(YerothERPDatabase::SALAIRES,
-                 YerothDatabaseTableColumn::DATE_JOUR_DE_PAYE,
-                 DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
+                 YerothDatabaseTableColumn::ANNEE,
+                 annee_courante,
+                 YerothDatabaseTableColumn::MOIS,
+                 mois_courant,
                  YerothDatabaseTableColumn::NOM_ENTREPRISE,
                  an_Employee->_nom_entreprise);
 
             int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
                                                            query);
 
-            QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SELECT SALAIRES -- querySize",
-                                      querySize);
+//            QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SELECT SALAIRES -- querySize",
+//                                      querySize);
 
             if (querySize > 0)
             {
@@ -461,28 +469,34 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
                 {
                     anEmployeeSalary += an_Employee->get_salary_for_today();
 
-                    QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SALARY",
-                                             anEmployeeSalary);
+//                    QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee; SALARY",
+//                                             anEmployeeSalary);
 
                     a_qsql_query.clear();
 
-                    QString query = QString("INSERT into %1 (%2, %3, %4) values ('%5', '%6', '%7')")
-                    .arg(YerothERPDatabase::SALAIRES,
-                         YerothDatabaseTableColumn::DATE_JOUR_DE_PAYE,
-                         YerothDatabaseTableColumn::MONTANT_PAYE,
-                         YerothDatabaseTableColumn::NOM_ENTREPRISE,
-                         DATE_TO_DB_FORMAT_STRING(GET_CURRENT_DATE),
-                         QString::number(anEmployeeSalary),
-                         an_Employee->_nom_entreprise);
+                    if (anEmployeeSalary > 0)
+                    {
+                        QString query = QString("INSERT into %1 (%2, %3, %4, %5) values ('%6', '%7', '%8', '%9')")
+                        .arg(YerothERPDatabase::SALAIRES,
+                             YerothDatabaseTableColumn::ANNEE,
+                             YerothDatabaseTableColumn::MOIS,
+                             YerothDatabaseTableColumn::MONTANT_PAYE,
+                             YerothDatabaseTableColumn::NOM_ENTREPRISE,
+                             annee_courante,
+                             mois_courant,
+                             QString::number(anEmployeeSalary),
+                             an_Employee->_nom_entreprise);
+
 
 //            QDEBUG_STRING_OUTPUT_2("query SALAIRES",
 //                                    query);
 
-                    int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
-                            query);
+                        int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
+                                query);
 
 //            QDEBUG_STRING_OUTPUT_2_N("INSERT into SALAIRES -- querySize",
 //                                      querySize);
+                    }
                 }
             }
         }
@@ -491,25 +505,19 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
 
 
-    if (_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT.isEmpty())
-    {
-        _DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT =
-                        QString("%1/%2").
-                        arg(YerenConfig::YERITH_ERP_3_0_PROPERTIES_CONFIGURATION_FOLDER,
-                            "YERITH_pdf_payment_folder");
-    }
+//    if (_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT.isEmpty())
+//    {
+//        _DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT =
+//                        QString("%1/%2").
+//                        arg(YerenConfig::YERITH_ERP_3_0_PROPERTIES_CONFIGURATION_FOLDER,
+//                            "YERITH_pdf_payment_folder");
+//    }
 
-    YerothERPAlertUtils::YERITH_CREATE_FOLDER(_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT);
+//    YerothERPAlertUtils::YERITH_CREATE_FOLDER(_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT);
 
 
 //      QDEBUG_STRING_OUTPUT_2("_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT ***",
 //                      _DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT );
-
-//    QStringList progArguments;
-//
-//    progArguments << "--version";
-//
-//    QString YERITH_ERP_3_0_STANDALONE_VERSION_LAST_BUILD_ID;
 
 
 }

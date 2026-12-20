@@ -99,7 +99,7 @@ bool _PayGroup::check___validity__OF_EMPLOYEE_Group_Appartenance(QString employe
             {
 //                QDEBUG_STRING_OUTPUT_2("OK ....", cur_groupe_de_paie_hr);
 
-                return true;
+                authorized_payment = true;
             }
         }
     }
