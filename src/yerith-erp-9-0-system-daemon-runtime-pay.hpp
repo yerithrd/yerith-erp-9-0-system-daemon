@@ -8,11 +8,11 @@
 #define YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP_
 
 
-#include "entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp"
-
 #include "src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp"
 
 
+class YerothERPDatabase;
+class _Employee;
 class _PayGroup;
 
 
@@ -22,7 +22,7 @@ class YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP : public YERITH_ERP_SYSTEM_DA
 
 public:
 
-        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP();
+        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP(YerothERPDatabase *database_object);
 
         inline ~YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP()
         {
@@ -50,6 +50,9 @@ protected:
 
 
 public:
+
+    static YerothERPDatabase *_database_object;
+
 
     QSet<QString> groupe_de_payes;
 

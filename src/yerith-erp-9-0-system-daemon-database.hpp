@@ -29,6 +29,14 @@ public:
 
     QString toString() const;
 
+
+    bool start_db_transaction();
+
+    bool rollback_db_transaction();
+
+    bool commit_db_transaction();
+
+
     inline QSqlDatabase &getDatabase()
     {
         return _database;
@@ -196,5 +204,7 @@ public:
         free(ptr);
     }
 };
+
+
 
 #endif /* SRC_UTILS_YERITH_DATABASE_HPP_ */

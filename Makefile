@@ -60,6 +60,8 @@ SOURCES       = src/YRIruntimeverification_adaptor.cpp \
 		src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp \
 		src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp \
 		src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp \
+		src/utils/yerith-erp-sqltable-model.cpp \
+		src/utils/yerith-erp-payment-processing-information.cpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.cpp \
 		src/yerith-erp-9-0-system-daemon.cpp \
 		src/utils/yerith-erp-database-table-column.cpp \
@@ -87,6 +89,8 @@ OBJECTS       = obj/YRIruntimeverification_adaptor.o \
 		obj/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.o \
 		obj/yerith-erp-9-0-system-daemon-abstract-entity.o \
 		obj/yerith-erp-9-0-system-daemon-alert-abstract-entity.o \
+		obj/yerith-erp-sqltable-model.o \
+		obj/yerith-erp-payment-processing-information.o \
 		obj/yerith-erp-9-0-system-daemon-utils.o \
 		obj/yerith-erp-9-0-system-daemon.o \
 		obj/yerith-erp-database-table-column.o \
@@ -208,6 +212,8 @@ DIST          = /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/spec_pre.prf \
 		src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp \
 		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 		src/include/yerith-erp-9-0-software-text-configuration.hpp \
+		src/utils/yerith-erp-sqltable-model.hpp \
+		src/utils/yerith-erp-payment-processing-information.hpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/utils/yerith-erp-database-table-column.hpp \
 		src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
@@ -224,6 +230,8 @@ DIST          = /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/spec_pre.prf \
 		src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp \
 		src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp \
 		src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp \
+		src/utils/yerith-erp-sqltable-model.cpp \
+		src/utils/yerith-erp-payment-processing-information.cpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.cpp \
 		src/yerith-erp-9-0-system-daemon.cpp \
 		src/utils/yerith-erp-database-table-column.cpp \
@@ -446,8 +454,8 @@ distdir: FORCE
 	@test -d $(DISTDIR) || mkdir -p $(DISTDIR)
 	$(COPY_FILE) --parents $(DIST) $(DISTDIR)/
 	$(COPY_FILE) --parents /usr/lib/x86_64-linux-gnu/qt5/mkspecs/features/data/dummy.cpp $(DISTDIR)/
-	$(COPY_FILE) --parents src/YRIruntimeverification_adaptor.h src/IYRIruntimeverificationAdaptor_interface.h src/dbus/YERITH_RUNTIME_VERIFIER.hpp src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.hpp src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp src/include/yerith-erp-9-0-definition-oo-class-operators.hpp src/include/yerith-erp-9-0-software-text-configuration.hpp src/utils/yerith-erp-9-0-system-daemon-utils.hpp src/utils/yerith-erp-database-table-column.hpp src/yerith-erp-9-0-system-daemon-runtime-pay.hpp src/yerith-erp-9-0-system-daemon-db-backup-export-gz.hpp src/yerith-erp-9-0-system-daemon-periode.hpp src/yerith-erp-9-0-system-daemon-database.hpp src/yerith-erp-9-0-system-daemon-quantite.hpp src/yerith-erp-9-0-system-daemon-logger.hpp src/yerith-erp-9-0-system-daemon-config.hpp $(DISTDIR)/
-	$(COPY_FILE) --parents src/YRIruntimeverification_adaptor.cpp src/IYRIruntimeverificationAdaptor_interface.cpp src/dbus/YERITH_RUNTIME_VERIFIER.cpp src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.cpp src/entities/yerith-erp-9-0-system-daemon-entity-Employe.cpp src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp src/utils/yerith-erp-9-0-system-daemon-utils.cpp src/yerith-erp-9-0-system-daemon.cpp src/utils/yerith-erp-database-table-column.cpp src/yerith-erp-9-0-system-daemon-runtime-pay.cpp src/yerith-erp-9-0-system-daemon-db-backup-export-gz.cpp src/yerith-erp-9-0-system-daemon-periode.cpp src/yerith-erp-9-0-system-daemon-database.cpp src/yerith-erp-9-0-system-daemon-quantite.cpp src/yerith-erp-9-0-system-daemon-logger.cpp src/yerith-erp-9-0-system-daemon-config.cpp $(DISTDIR)/
+	$(COPY_FILE) --parents src/YRIruntimeverification_adaptor.h src/IYRIruntimeverificationAdaptor_interface.h src/dbus/YERITH_RUNTIME_VERIFIER.hpp src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.hpp src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp src/include/yerith-erp-9-0-definition-oo-class-operators.hpp src/include/yerith-erp-9-0-software-text-configuration.hpp src/utils/yerith-erp-sqltable-model.hpp src/utils/yerith-erp-payment-processing-information.hpp src/utils/yerith-erp-9-0-system-daemon-utils.hpp src/utils/yerith-erp-database-table-column.hpp src/yerith-erp-9-0-system-daemon-runtime-pay.hpp src/yerith-erp-9-0-system-daemon-db-backup-export-gz.hpp src/yerith-erp-9-0-system-daemon-periode.hpp src/yerith-erp-9-0-system-daemon-database.hpp src/yerith-erp-9-0-system-daemon-quantite.hpp src/yerith-erp-9-0-system-daemon-logger.hpp src/yerith-erp-9-0-system-daemon-config.hpp $(DISTDIR)/
+	$(COPY_FILE) --parents src/YRIruntimeverification_adaptor.cpp src/IYRIruntimeverificationAdaptor_interface.cpp src/dbus/YERITH_RUNTIME_VERIFIER.cpp src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.cpp src/entities/yerith-erp-9-0-system-daemon-entity-Employe.cpp src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp src/utils/yerith-erp-sqltable-model.cpp src/utils/yerith-erp-payment-processing-information.cpp src/utils/yerith-erp-9-0-system-daemon-utils.cpp src/yerith-erp-9-0-system-daemon.cpp src/utils/yerith-erp-database-table-column.cpp src/yerith-erp-9-0-system-daemon-runtime-pay.cpp src/yerith-erp-9-0-system-daemon-db-backup-export-gz.cpp src/yerith-erp-9-0-system-daemon-periode.cpp src/yerith-erp-9-0-system-daemon-database.cpp src/yerith-erp-9-0-system-daemon-quantite.cpp src/yerith-erp-9-0-system-daemon-logger.cpp src/yerith-erp-9-0-system-daemon-config.cpp $(DISTDIR)/
 
 
 clean: compiler_clean 
@@ -534,12 +542,11 @@ moc/moc_yerith-erp-9-0-system-daemon-utils.cpp: src/utils/yerith-erp-9-0-system-
 	/usr/lib/qt5/bin/moc $(DEFINES) --include /home/jhnissi/yerith-erp-9-0-system-daemon/moc/moc_predefs.h -I/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -I/home/jhnissi/yerith-erp-9-0-system-daemon -I/usr/include/c++/10 -I/usr/include/x86_64-linux-gnu/c++/10 -I/usr/include/c++/10/backward -I/usr/lib/gcc/x86_64-linux-gnu/10/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include src/utils/yerith-erp-9-0-system-daemon-utils.hpp -o moc/moc_yerith-erp-9-0-system-daemon-utils.cpp
 
 moc/moc_yerith-erp-9-0-system-daemon-runtime-pay.cpp: src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
-		src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp \
+		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
-		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
-		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
 		moc/moc_predefs.h \
 		/usr/lib/qt5/bin/moc
 	/usr/lib/qt5/bin/moc $(DEFINES) --include /home/jhnissi/yerith-erp-9-0-system-daemon/moc/moc_predefs.h -I/usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -I/home/jhnissi/yerith-erp-9-0-system-daemon -I/usr/include/c++/10 -I/usr/include/x86_64-linux-gnu/c++/10 -I/usr/include/c++/10/backward -I/usr/lib/gcc/x86_64-linux-gnu/10/include -I/usr/local/include -I/usr/include/x86_64-linux-gnu -I/usr/include src/yerith-erp-9-0-system-daemon-runtime-pay.hpp -o moc/moc_yerith-erp-9-0-system-daemon-runtime-pay.cpp
@@ -655,20 +662,48 @@ obj/yerith-erp-9-0-system-daemon-alert-abstract-entity.o: src/include/yerith-erp
 		obj/yerith-erp-9-0-system-daemon.gch/c++
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-9-0-system-daemon-alert-abstract-entity.o src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp
 
+obj/yerith-erp-sqltable-model.o: src/utils/yerith-erp-sqltable-model.cpp src/utils/yerith-erp-sqltable-model.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
+		src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
+		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
+		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
+		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
+		src/IYRIruntimeverificationAdaptor_interface.h \
+		src/yerith-erp-9-0-system-daemon-database.hpp \
+		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/utils/yerith-erp-database-table-column.hpp \
+		src/yerith-erp-9-0-system-daemon-logger.hpp \
+		obj/yerith-erp-9-0-system-daemon.gch/c++
+	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-sqltable-model.o src/utils/yerith-erp-sqltable-model.cpp
+
+obj/yerith-erp-payment-processing-information.o: src/utils/yerith-erp-payment-processing-information.cpp src/utils/yerith-erp-payment-processing-information.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
+		src/yerith-erp-9-0-system-daemon-database.hpp \
+		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
+		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
+		src/IYRIruntimeverificationAdaptor_interface.h \
+		src/utils/yerith-erp-database-table-column.hpp \
+		obj/yerith-erp-9-0-system-daemon.gch/c++
+	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-payment-processing-information.o src/utils/yerith-erp-payment-processing-information.cpp
+
 obj/yerith-erp-9-0-system-daemon-utils.o: src/utils/yerith-erp-9-0-system-daemon-utils.cpp src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
+		src/yerith-erp-9-0-system-daemon-database.hpp \
+		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/utils/yerith-erp-database-table-column.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 		src/yerith-erp-9-0-system-daemon-logger.hpp \
 		obj/yerith-erp-9-0-system-daemon.gch/c++
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-9-0-system-daemon-utils.o src/utils/yerith-erp-9-0-system-daemon-utils.cpp
 
 obj/yerith-erp-9-0-system-daemon.o: src/yerith-erp-9-0-system-daemon.cpp src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
-		src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp \
+		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
-		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
-		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
 		src/yerith-erp-9-0-system-daemon-db-backup-export-gz.hpp \
 		src/yerith-erp-9-0-system-daemon-periode.hpp \
 		src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp \
@@ -686,15 +721,16 @@ obj/yerith-erp-database-table-column.o: src/utils/yerith-erp-database-table-colu
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-database-table-column.o src/utils/yerith-erp-database-table-column.cpp
 
 obj/yerith-erp-9-0-system-daemon-runtime-pay.o: src/yerith-erp-9-0-system-daemon-runtime-pay.cpp src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
-		src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp \
+		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
+		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 		src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 		src/dbus/YERITH_RUNTIME_VERIFIER.hpp \
 		src/IYRIruntimeverificationAdaptor_interface.h \
-		src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
-		src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp \
-		src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp \
-		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/utils/yerith-erp-payment-processing-information.hpp \
 		src/yerith-erp-9-0-system-daemon-database.hpp \
+		src/yerith-erp-9-0-system-daemon-config.hpp \
+		src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp \
+		src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp \
 		src/utils/yerith-erp-database-table-column.hpp \
 		obj/yerith-erp-9-0-system-daemon.gch/c++
 	$(CXX) -c -include obj/yerith-erp-9-0-system-daemon $(CXXFLAGS) $(INCPATH) -o obj/yerith-erp-9-0-system-daemon-runtime-pay.o src/yerith-erp-9-0-system-daemon-runtime-pay.cpp
@@ -810,6 +846,8 @@ install_sources: first FORCE
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-abstract-entity.cpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp
+	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-sqltable-model.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-sqltable-model.cpp
+	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-payment-processing-information.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-payment-processing-information.cpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-9-0-system-daemon-utils.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-utils.cpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/yerith-erp-9-0-system-daemon.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon.cpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-database-table-column.cpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-database-table-column.cpp
@@ -830,6 +868,8 @@ install_sources: first FORCE
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/include/yerith-erp-9-0-definition-oo-class-operators.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-definition-oo-class-operators.hpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/include/yerith-erp-9-0-software-text-configuration.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-software-text-configuration.hpp
+	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-sqltable-model.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-sqltable-model.hpp
+	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-payment-processing-information.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-payment-processing-information.hpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-9-0-system-daemon-utils.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-utils.hpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/utils/yerith-erp-database-table-column.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-database-table-column.hpp
 	$(QINSTALL) /home/jhnissi/yerith-erp-9-0-system-daemon/src/yerith-erp-9-0-system-daemon-runtime-pay.hpp $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-runtime-pay.hpp
@@ -852,6 +892,8 @@ uninstall_sources: FORCE
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-runtime-pay.hpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-database-table-column.hpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-utils.hpp
+	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-payment-processing-information.hpp
+	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-sqltable-model.hpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-software-text-configuration.hpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-definition-oo-class-operators.hpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp
@@ -872,6 +914,8 @@ uninstall_sources: FORCE
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-database-table-column.cpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon.cpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-utils.cpp
+	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-payment-processing-information.cpp
+	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-sqltable-model.cpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-abstract-entity.cpp
 	-$(DEL_FILE) -r $(INSTALL_ROOT)/home/jhnissi/yerith-erp-9-0-system-daemon/./yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp

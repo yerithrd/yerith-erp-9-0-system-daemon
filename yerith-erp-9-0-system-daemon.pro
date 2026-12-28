@@ -38,7 +38,9 @@ HEADERS = src/YRIruntimeverification_adaptor.h \
 			src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.hpp \
 			src/include/yerith-erp-9-0-definition-oo-class-operators.hpp \
 			src/include/yerith-erp-9-0-software-text-configuration.hpp \
-		  src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
+			src/utils/yerith-erp-sqltable-model.hpp \
+			src/utils/yerith-erp-payment-processing-information.hpp \
+			src/utils/yerith-erp-9-0-system-daemon-utils.hpp \
 			src/utils/yerith-erp-database-table-column.hpp \
 			src/yerith-erp-9-0-system-daemon-runtime-pay.hpp \
 			src/yerith-erp-9-0-system-daemon-db-backup-export-gz.hpp \
@@ -56,6 +58,8 @@ SOURCES = src/YRIruntimeverification_adaptor.cpp \
 			src/entities/yerith-erp-9-0-system-daemon-entity-alert-quantity-period-time.cpp \
 			src/include/yerith-erp-9-0-system-daemon-abstract-entity.cpp \
 			src/include/yerith-erp-9-0-system-daemon-alert-abstract-entity.cpp \
+			src/utils/yerith-erp-sqltable-model.cpp \
+			src/utils/yerith-erp-payment-processing-information.cpp \
 		  src/utils/yerith-erp-9-0-system-daemon-utils.cpp \
 		  src/yerith-erp-9-0-system-daemon.cpp \
 			src/utils/yerith-erp-database-table-column.cpp \

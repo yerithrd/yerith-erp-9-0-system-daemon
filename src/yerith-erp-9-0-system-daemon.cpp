@@ -202,7 +202,7 @@ int main(int argc, char *argv[])
                        trUtf8("La connection de yerith-erp-9-0-system-daemon "
                               "à la base de données ne peut être établiée!\n\n"));
 
-        errMsg.append(QObject::trUtf8("Serveur de base de données: %1.\n\n"
+        errMsg.append(QObject::tr("Serveur de base de données: %1.\n\n"
         							  "Dernière erreur (%2).\n\n"
                          	 	 	  "Contacter Pr. Prof. Dr.-Ing. Xavier Noundou\n"
                          	 	 	  "\t(YERITH.xavier@gmail.com)\n\n"
@@ -226,7 +226,7 @@ int main(int argc, char *argv[])
     //         << "\n";
 
 
-    YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP RUNTIME_PAY_YERITH_ERP_3_SYSTEM_DAEMON;
+    YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP RUNTIME_PAY_YERITH_ERP_3_SYSTEM_DAEMON(&database);
 
 
     YERITH_ERP_SYSTEM_DAEMON_DB_BACKUP_EXPORT_GZ BACKUP_YERITH_ERP_3_SYSTEM_DAEMON;

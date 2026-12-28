@@ -6,6 +6,8 @@
 
 #include "yerith-erp-9-0-system-daemon-runtime-pay.hpp"
 
+#include "src/utils/yerith-erp-payment-processing-information.hpp"
+
 #include "entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp"
 
 #include "entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp"
@@ -17,10 +19,13 @@
 #include "utils/yerith-erp-database-table-column.hpp"
 
 
+YerothERPDatabase *YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object = 0;
 
-YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP()
+
+YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP(YerothERPDatabase *database_object)
 :YERITH_ERP_SYSTEM_DAEMON_ABSTRACT_ENTITY()
 {
+    YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object = database_object;
     _alertesTimer = new QTimer(this);
 
 
@@ -488,14 +493,44 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
                              an_Employee->_nom_entreprise);
 
 
-//            QDEBUG_STRING_OUTPUT_2("query SALAIRES",
-//                                    query);
-
                         int querySize = YerothERPAlertUtils::execQuery(a_qsql_query,
                                 query);
 
-//            QDEBUG_STRING_OUTPUT_2_N("INSERT into SALAIRES -- querySize",
-//                                      querySize);
+                        QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee, querySize", querySize);
+
+                        if (querySize >= 0)
+                        {
+                            QString groupes_de_lemployeNOTES;
+                            for (uint k = 0; k < an_Employee->_groupe_dun_employe__LIST.size(); ++k)
+                            {
+                                groupes_de_lemployeNOTES =
+                                groupes_de_lemployeNOTES.append(an_Employee->_groupe_dun_employe__LIST.at(k))
+                                .append("\n");
+                            }
+
+                            YerithERPPaymentProcessingInformation a_payment_processing_info(_database_object);
+                            a_payment_processing_info._montant_paye = anEmployeeSalary;
+                            a_payment_processing_info._nom_entreprise = an_Employee->_nom_entreprise;
+                            a_payment_processing_info._NOTES =
+                                QObject::tr("PAYEMENT DU SALAIRE pour l'employé(e) '%1' \n\n"
+                                            "Groupe salariales: %2.")
+                                .arg(an_Employee->_nom_entreprise,
+                                     groupes_de_lemployeNOTES);
+
+                            a_payment_processing_info._reference =
+                                QString("%1-SALAIRE-%2")
+                                .arg(DATE_TO_STRING(GET_CURRENT_DATE),
+                                     a_payment_processing_info._nom_entreprise);
+
+                            a_payment_processing_info._reference.truncate(50);
+
+                            a_payment_processing_info._designation = a_payment_processing_info._reference;
+                            a_payment_processing_info._type_de_paiement = YerothERPAlertUtils::DECAISSEMENT_PAYEMENT_SALAIRE;
+
+//                            a_payment_processing_info._paiement_INTITULE_DE_LA_LIGNE_BUDGETAIRE =
+//                                YerothERPAlertUtils::Get_INTITULE_DE_LA_LIGNE_BUDGETAIRE_FOR_GROUPE_DE_PAIE_Hr();
+                        }
+
                     }
                 }
             }

@@ -187,3 +187,56 @@ QString YerothERPDatabase::toString() const
 
     return ret;
 }
+
+
+bool YerothERPDatabase::start_db_transaction()
+{
+	QSqlDriver *a_driver = this->driver();
+
+	if (0 != a_driver && a_driver->hasFeature(QSqlDriver::Transactions))
+	{
+		bool couldStartDBTransaction = _database.transaction();
+
+		if (!couldStartDBTransaction)
+		{
+			qDebug() << QString("Couldn't start a database transaction !");
+
+			qDebug() << _database.lastError();
+		}
+
+		return couldStartDBTransaction;
+	}
+
+	return false;
+}
+
+bool YerothERPDatabase::rollback_db_transaction()
+{
+	bool could_rollback_db_transaction = _database.rollback();
+
+	if (!could_rollback_db_transaction)
+	{
+		qDebug() << QString("Couldn't roolback a database transaction !");
+
+		qDebug() << _database.lastError();
+	}
+
+	return could_rollback_db_transaction;
+}
+
+bool YerothERPDatabase::commit_db_transaction()
+{
+	bool couldCommitDBTransaction = _database.commit();
+
+	if (!couldCommitDBTransaction)
+	{
+		qDebug() << QString("Couldn't commit a database transaction !");
+
+		qDebug() << _database.lastError();
+	}
+
+	return couldCommitDBTransaction;
+}
+
+
+

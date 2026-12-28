@@ -7,6 +7,11 @@
 #include "yerith-erp-9-0-system-daemon-utils.hpp"
 
 
+#include "src/yerith-erp-9-0-system-daemon-database.hpp"
+
+#include "src/utils/yerith-erp-database-table-column.hpp"
+
+
 #include "src/yerith-erp-9-0-system-daemon-logger.hpp"
 
 #include <QtCore/QDebug>
@@ -42,6 +47,8 @@ const QString YerothERPAlertUtils::COURRIERS_ALERTES("courriers_alertes");
 const QString YerothERPAlertUtils::STOCKS("stocks");
 const QString YerothERPAlertUtils::STOCKS_VENDU("stocks_vendu");
 
+const QString YerothERPAlertUtils::EMPTY_STRING("");
+
 const QString YerothERPAlertUtils::DATE_FORMAT("dd.MM.yyyy");
 
 const QString YerothERPAlertUtils::TIME_FORMAT("HH:mm:ss");
@@ -65,6 +72,103 @@ const QString YerothERPAlertUtils::INFERIEUR_OU_EGAL("<=");
 const QString YerothERPAlertUtils::SUPERIEUR(">");
 
 const QChar YerothERPAlertUtils::SLASH_CHAR('/');
+
+
+
+
+QString YerothERPAlertUtils::
+            Get_INTITULE_DE_LA_LIGNE_BUDGETAIRE_FOR_GROUPE_DE_PAIE_Hr
+                (const QString &groupe_de_paie_hr)
+{
+    QString result_INTITULE_DE_LA_LIGNE_BUDGETAIRE;
+
+    QString strQuery = QString("select %1 from %2 where %3='%4'")
+                        .arg(YerothDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
+                             YerothERPDatabase::GROUPES_DE_PAIE_hr,
+                             YerothDatabaseTableColumn::DESIGNATION,
+                             groupe_de_paie_hr);
+
+    QSqlQuery query;
+
+    int querySize = YerothERPAlertUtils::execQuery(query, strQuery);
+
+    if (1 == querySize)
+    {
+        if (query.next())
+        {
+            QSqlRecord groupe_de_paie_hr_Record = query.record();
+
+            result_INTITULE_DE_LA_LIGNE_BUDGETAIRE =
+                GET_SQL_RECORD_DATA(groupe_de_paie_hr_Record,
+                                    YerothDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire);
+        }
+    }
+
+    return result_INTITULE_DE_LA_LIGNE_BUDGETAIRE;
+}
+
+
+QString YerothERPAlertUtils::Get_INTITULE_COMPTE_BANCAIRE_FOR_intitule_de_la_ligne_budgetaire(const QString &intitule_de_la_ligne_budgetaire)
+{
+//    QString result_INTITULE_DU_COMPTE_BANCAIRE;
+//
+//
+//    YerithSqlTableModel &LIGNES_BUDGETAIRES =
+//        _allWindows->getSqlTableModel_lignes_budgetaires();
+//
+//
+//    QString QUERY_intitule_du_compte_bancaire_LIGNE_BUDGETAIRE =
+//                YerothERPAlertUtils::generateSqlIs(YerithDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
+//                                           intitule_de_la_ligne_budgetaire);
+//
+//
+//    LIGNES_BUDGETAIRES
+//        .yerithSetFilter_WITH_where_clause
+//            (QUERY_intitule_du_compte_bancaire_LIGNE_BUDGETAIRE);
+//
+//
+//    int rowCount =
+//            LIGNES_BUDGETAIRES.easySelect("src/utils/yerith-erp-utils.cpp", 3482);
+//
+//
+//    if (1 == rowCount)
+//    {
+//        QSqlRecord a_qsql_record = LIGNES_BUDGETAIRES.record(0);
+//
+//        result_INTITULE_DU_COMPTE_BANCAIRE =
+//            GET_SQL_RECORD_DATA(a_qsql_record,
+//                                YerithDatabaseTableColumn::INTITULE_DU_COMPTE_BANCAIRE);
+//
+//    }
+//
+//
+//    return result_INTITULE_DU_COMPTE_BANCAIRE;
+}
+
+
+QString YerothERPAlertUtils::GET_LOCALISATION_FOR_EMPLOYEE_PAY_GROUP(const QString &an_employee_PAY_GROUP)
+{
+//	QString CUR_GET_employee_pay_group_LOCALISATION_ONLY =
+//        QString("select %1 from %2 where %3='%4'")
+//            .arg(YerithDatabaseTableColumn::LOCALISATION,
+//                 YerithDatabase::GROUPES_DE_PAIE_hr,
+//                 YerithDatabaseTableColumn::DESIGNATION,
+//                 an_employee_PAY_GROUP);
+//
+//	QSqlQuery a_qsql_query;
+//
+//	int query_size =
+//        YerothERPAlertUtils::execQuery(a_qsql_query,
+//                               CUR_GET_employee_pay_group_LOCALISATION_ONLY);
+//
+//	if (query_size > 0   &&
+//        a_qsql_query.next())
+//	{
+//		return a_qsql_query.value(0).toString();
+//	}
+//
+//	return YerothERPAlertUtils::EMPTY_STRING;
+}
 
 
 void YerothERPAlertUtils::YERITH_CREATE_FOLDER(const QString &aFullPathDir)
@@ -187,17 +291,32 @@ GZIP_YERITH_FILE(const QString &program_working_directory_full_path,
 }
 
 
-QString YerothERPAlertUtils::generateSqlIs(const char *sqlTableColumn,
-                                           QString searchStr)
+QString YerothERPAlertUtils::generateSqlLike__AS_IS(QString sqlTableColumn,
+		QString searchStr)
 {
-    QString result;
+	QString result;
 
-    YerothERPAlertUtils::prepareSqlStr(searchStr);
+	searchStr.replace("'", "''");
 
-    result.append(sqlTableColumn).append(" = \'").append(searchStr).
-    append("\'");
+	result.append(sqlTableColumn)
+          .append(QString(" LIKE '%1'")
+                    .arg(searchStr));
 
-    return result;
+	return result;
+}
+
+QString YerothERPAlertUtils::generateSqlLike(QString sqlTableColumn, QString searchStr)
+{
+	QString result;
+
+	searchStr.replace("'", "''");
+
+	result.append(sqlTableColumn)
+          .append(" LIKE '%")
+          .append(searchStr)
+          .append("%' ");
+
+	return result;
 }
 
 

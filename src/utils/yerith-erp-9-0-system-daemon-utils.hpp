@@ -12,7 +12,6 @@
 #include "src/dbus/YERITH_RUNTIME_VERIFIER.hpp"
 
 
-
 #include <QtCore/QRegExp>
 #include <QtCore/QCryptographicHash>
 #include <QtCore/QLocale>
@@ -64,6 +63,16 @@ public:
     inline virtual ~YerothERPAlertUtils()
     {
     }
+
+    static QString Get_INTITULE_DE_LA_LIGNE_BUDGETAIRE_FOR_GROUPE_DE_PAIE_Hr
+                        (const QString &groupe_de_paie_hr);
+
+
+    static QString Get_INTITULE_COMPTE_BANCAIRE_FOR_intitule_de_la_ligne_budgetaire
+                        (const QString &intitule_de_la_ligne_budgetaire);
+
+
+    static QString GET_LOCALISATION_FOR_EMPLOYEE_PAY_GROUP(const QString &an_employee_PAY_GROUP);
 
     inline static void setLogFileName(QString logFileName)
     {
@@ -152,8 +161,31 @@ public:
     static bool GZIP_YERITH_FILE(const QString &program_working_directory_full_path,
                                  const QString &file_full_path);
 
-    static QString generateSqlIs(const char *sqlTableColumn,
-                                 QString 	searchStr);
+
+    static QString generateSqlLike__AS_IS(QString sqlTableColumn,
+                                          QString searchStr);
+
+    static QString generateSqlLike(QString sqlTableColumn, QString searchStr);
+
+    static inline QString generateSqlLike(const char *sqlTableColumn,
+                                          QString searchStr)
+    {
+        return YerothERPAlertUtils::generateSqlLike(QString(sqlTableColumn), searchStr);
+    }
+
+
+    static inline QString generateSqlIs(QString sqlTableColumn,
+                                        QString searchStr)
+    {
+        return QString("%1 = \'%2\'").arg(sqlTableColumn,
+                                          searchStr.replace("'", "''"));
+    }
+
+    static inline QString generateSqlIs(const char *sqlTableColumn,
+                                        QString searchStr)
+    {
+        return YerothERPAlertUtils::generateSqlIs(QString(sqlTableColumn), searchStr);
+    }
 
 
     inline static void qDebugStrings(QString 			&firstString,
@@ -224,6 +256,8 @@ public:
     static const QString STOCKS;
     static const QString STOCKS_VENDU;
 
+    static const QString EMPTY_STRING;
+
     static const QString DATE_FORMAT;
 
     static const QString TIME_FORMAT;
@@ -251,11 +285,51 @@ public:
 
     static const QChar SLASH_CHAR;
 
+
+    enum TYPEDENCAISSEMENT
+    {
+        ENCAISSEMENT_AVANCE_DE_CASH = 10,
+        ENCAISSEMENT_COMPTANT = 20,
+        ENCAISSEMENT_CHEQUE = 30,
+        ENCAISSEMENT_TELEPHONE = 40,
+        ENCAISSEMENT_BANCAIRE = 50,
+        ENCAISSEMENT_VIREMENT_BANCAIRE = 60,
+        ENCAISSEMENT_CHARGE_FINANCIERE_ANNULE = 70,
+        ENCAISSEMENT_INDEFINI = 80
+    };
+
+
+    enum TYPEDEDECAISSEMENT
+    {
+        DECAISSEMENT_COMPTANT = 603,
+        DECAISSEMENT_CHEQUE = 604,
+        DECAISSEMENT_TELEPHONE = 605,
+        DECAISSEMENT_BANCAIRE = 606,
+        DECAISSEMENT_VIREMENT_BANCAIRE = 607,
+        DECAISSEMENT_RETOUR_ACHAT_DUN_CLIENT = 608,
+        DECAISSEMENT_POUR_PROGRAMME_DE_FIDELITE_CLIENT = 609,
+        DECAISSEMENT_PAYEMENT_SALAIRE = 610,
+        DECAISSEMENT_INDEFINI = 630,
+    };
+
+
 private:
 
     static QString _mainWorkingDirectory;
     static QString _logFileName;
 };
+
+
+
+#define YERITH_DELETE_FREE_POINTER_NOW(P) \
+{ \
+	if (0 != P) \
+	{ \
+		delete P; \
+	} \
+}
+
+
 
 /**
  * Macros to facilitate the use of YerothERPAlertUtils static methods
@@ -299,6 +373,7 @@ private:
 
 #define GENERATE_SQL_IS_EMPTY(COLUMN) \
 	YerothERPAlertUtils::generateSqlIsEmpty(COLUMN)
+
 
 #define GET_CURRENT_DATE QDate::currentDate()
 
