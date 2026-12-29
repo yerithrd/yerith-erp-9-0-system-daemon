@@ -571,8 +571,8 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
                             for (uint k = 0; k < an_Employee->_groupe_dun_employe__LIST.size(); ++k)
                             {
                                 groupes_de_lemployeNOTES =
-                                groupes_de_lemployeNOTES.append(an_Employee->_groupe_dun_employe__LIST.at(k))
-                                .append("\n");
+                                groupes_de_lemployeNOTES.append(QString("\"%1\"; ")
+                                                                .arg(an_Employee->_groupe_dun_employe__LIST.at(k)));
                             }
 
                             YerithERPPaymentProcessingInformation a_payment_processing_info(_database_object);
@@ -580,7 +580,7 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
                             a_payment_processing_info._nom_entreprise = an_Employee->_nom_entreprise;
                             a_payment_processing_info._NOTES =
                                 QObject::tr("PAYEMENT DU SALAIRE pour l'employé(e) '%1' \n\n"
-                                            "Groupe salariales: %2.")
+                                            "Groupes salariaux: %2.")
                                 .arg(an_Employee->_nom_entreprise,
                                      groupes_de_lemployeNOTES);
 
