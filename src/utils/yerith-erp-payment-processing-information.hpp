@@ -9,6 +9,8 @@
 
 #include "src/include/yerith-erp-9-0-definition-oo-class-operators.hpp"
 
+#include "src/yerith-erp-9-0-system-daemon-runtime-pay.hpp"
+
 #include "src/yerith-erp-9-0-system-daemon-database.hpp"
 
 #include "src/utils/yerith-erp-9-0-system-daemon-utils.hpp"
@@ -42,8 +44,7 @@ public:
     double montant_paye(int type_de_paiement);
 
 
-    bool save_Human_RESOURCE_payment_info_record(bool is_supplier_payment = false,
-                                                 QString Receiver_OF_money_WHEN_processed = YerothERPAlertUtils::EMPTY_STRING);
+    bool save_Human_RESOURCE_payment_info_record();
 
 
     bool save_payment_info_record(bool is_supplier_payment = false,
@@ -52,10 +53,11 @@ public:
 
 protected:
 
-//    bool update_supplier_account(int                 type_de_paiment,
-//                                 YerithERPWindows   &allWindows);
+    bool update_supplier_account(int type_de_paiment);
+
 
     YerothERPDatabase *_database_object;
+
 
 public:
 

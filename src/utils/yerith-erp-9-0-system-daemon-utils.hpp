@@ -8,6 +8,8 @@
 #define SRC_YERITH_UTILS_HPP_
 
 
+#include "src/utils/yerith-erp-sqltable-model.hpp"
+
 //DBUS
 #include "src/dbus/YERITH_RUNTIME_VERIFIER.hpp"
 
@@ -44,7 +46,7 @@ class QProcess;
 
 class YerenWindows;
 class YerenLineEdit;
-class YerenSqlTableModel;
+class YerithSqlTableModel;
 
 
 class YERITH_RUNTIME_VERIFIER;
@@ -63,6 +65,10 @@ public:
     inline virtual ~YerothERPAlertUtils()
     {
     }
+
+    static bool UPDATE_LIGNE_BUDGETAIRE(double  amount_to_update_Remove_OR_Add,
+                                        bool    toRemove,
+                                        QString intitule_de_la_ligne_budgetaire);
 
     static QString Get_INTITULE_DE_LA_LIGNE_BUDGETAIRE_FOR_GROUPE_DE_PAIE_Hr
                         (const QString &groupe_de_paie_hr);
@@ -243,6 +249,28 @@ public:
         return QCryptographicHash::hash(data.toLatin1(),
                                         QCryptographicHash::Md5);
     }
+
+
+    static inline QString GET_REFERENCE_RECU_PAIEMENT_CLIENT(QString fixedNumber)
+    {
+        return YerothERPAlertUtils::GET_REFERENCE_RECU_SUFFIX(YerothERPAlertUtils::PREFIX_RECU_PAIEMENT_CLIENT,
+                                                              fixedNumber);
+    }
+
+    static inline QString GET_REFERENCE_RECU_SUFFIX(const QString &prefix,
+                                                    const QString & fixedNumber)
+    {
+        return QString("%1%2")
+                .arg(prefix,
+                     QString("%1-%2-%3")
+                        .arg(QDate::currentDate().toString("yyyyMMdd"),
+                             QTime::currentTime().toString("hhmmss"),
+                             fixedNumber));
+    }
+
+
+    static const QString PREFIX_RECU_PAIEMENT_CLIENT;
+
 
     static const QString USERS;
     static const QString TITRES;

@@ -10,6 +10,7 @@
 
 #include "src/include/yerith-erp-9-0-system-daemon-abstract-entity.hpp"
 
+#include "yerith-erp-9-0-system-daemon-database.hpp"
 
 class YerothERPDatabase;
 class _Employee;
@@ -22,11 +23,28 @@ class YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP : public YERITH_ERP_SYSTEM_DA
 
 public:
 
-        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP(YerothERPDatabase *database_object);
+    YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP(YerothERPDatabase *database_object);
 
-        inline ~YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP()
-        {
-        }
+    ~YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP();
+
+
+
+    static int getNextIdFromTable(const QString &tableName);
+
+
+    static inline int getNextIdSqlTableModel_paiements()
+    {
+        return YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getNextIdFromTable(YerothERPDatabase::PAIEMENTS);
+    }
+
+
+    static YerithSqlTableModel &getSqlTableModel_lignes_budgetaires();
+
+    static YerithSqlTableModel &getSqlTableModel_paiements();
+
+    static YerithSqlTableModel &getSqlTableModel_fournisseurs();
+
+
 
 public slots:
 
@@ -65,6 +83,14 @@ public:
     QMap<QString, QString> _groupe_demploye__TO__groupe_de_paye;
 
     QMap<QString, QString> _nom_entreprise__TO__groupe_demploye;
+
+
+
+    static YerithSqlTableModel *_tableModel_ligne_budgetaire;
+
+    static YerithSqlTableModel *_tableModel_historique_paiements;
+
+    static YerithSqlTableModel *_tableModel_fournisseurs;
 
 };
 

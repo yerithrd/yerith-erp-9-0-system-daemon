@@ -6,28 +6,36 @@
 
 #include "yerith-erp-9-0-system-daemon-runtime-pay.hpp"
 
+#include "src/utils/yerith-erp-sqltable-model.hpp"
+
 #include "src/utils/yerith-erp-payment-processing-information.hpp"
 
-#include "entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp"
+#include "src/entities/yerith-erp-9-0-system-daemon-entity-Pay_Group.hpp"
 
-#include "entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp"
+#include "src/entities/yerith-erp-9-0-system-daemon-entity-Employe.hpp"
 
-#include "yerith-erp-9-0-system-daemon-config.hpp"
+#include "src/yerith-erp-9-0-system-daemon-config.hpp"
 
-#include "yerith-erp-9-0-system-daemon-database.hpp"
-
-#include "utils/yerith-erp-database-table-column.hpp"
+#include "src/utils/yerith-erp-database-table-column.hpp"
 
 
 YerothERPDatabase *YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object = 0;
+
+
+YerithSqlTableModel *YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_tableModel_ligne_budgetaire = 0;
+
+YerithSqlTableModel *YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_tableModel_historique_paiements = 0;
+
+YerithSqlTableModel *YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_tableModel_fournisseurs = 0;
+
 
 
 YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP(YerothERPDatabase *database_object)
 :YERITH_ERP_SYSTEM_DAEMON_ABSTRACT_ENTITY()
 {
     YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object = database_object;
-    _alertesTimer = new QTimer(this);
 
+    _alertesTimer = new QTimer(this);
 
 
     //ALERT_QUANTITY_TIME_INTERVAL
@@ -117,11 +125,70 @@ YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTI
     }
 
 
+    _tableModel_ligne_budgetaire = new YerithSqlTableModel(YerothERPDatabase::LIGNES_BUDGETAIRES);
+
+    _tableModel_historique_paiements = new YerithSqlTableModel(YerothERPDatabase::PAIEMENTS);
+
+    _tableModel_fournisseurs = new YerithSqlTableModel(YerothERPDatabase::FOURNISSEURS);
+
+
+
     connect(_alertesTimer, SIGNAL(timeout()), this, SLOT(do_payments_to_employee()));
 
 
     //do_payments_to_employee() is called every _alertesTimeIntervall ms
     _alertesTimer->start(_alertesTimeIntervall);
+}
+
+
+YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::~YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP()
+{
+    delete _tableModel_fournisseurs;
+    delete _tableModel_historique_paiements;
+}
+
+
+int YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getNextIdFromTable(const QString &tableName)
+{
+    //qDebug() << "[YerithUtils::getLastIdFromTable()] : next id from table '" << tableName << "'";
+    QString
+    strQuery(QString("SELECT %1 FROM %2 ORDER BY %3 DESC LIMIT 0, 1").arg
+             (YerothDatabaseTableColumn::ID, tableName,
+              YerothDatabaseTableColumn::ID));
+
+    QSqlQuery query(strQuery);
+    QSqlRecord rec = query.record();
+
+    if (query.last())
+    {
+        int lastId = query.value(0).toInt();
+        ++lastId;
+//        qDebug() << "\t next id 1: " << lastId;
+        return lastId;
+    }
+
+    return 0;
+}
+
+
+YerithSqlTableModel &YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getSqlTableModel_lignes_budgetaires()
+{
+	_tableModel_ligne_budgetaire->resetFilter("src/yerith-erp-9-0-system-daemon-runtime-pay.cpp", 172);
+    return *_tableModel_ligne_budgetaire;
+}
+
+
+YerithSqlTableModel &YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getSqlTableModel_paiements()
+{
+    _tableModel_historique_paiements->resetFilter("src/yerith-erp-9-0-system-daemon-runtime-pay.cpp", 179);
+    return *_tableModel_historique_paiements;
+}
+
+
+YerithSqlTableModel &YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getSqlTableModel_fournisseurs()
+{
+    _tableModel_fournisseurs->resetFilter("src/yerith-erp-9-0-system-daemon-runtime-pay.cpp", 186);
+    return *_tableModel_fournisseurs;
 }
 
 
@@ -498,8 +565,8 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
                         QDEBUG_STRING_OUTPUT_2_N("do_payments_to_employee, querySize", querySize);
 
-                        if (querySize >= 0)
-                        {
+//                        if (querySize >= 0)
+//                        {
                             QString groupes_de_lemployeNOTES;
                             for (uint k = 0; k < an_Employee->_groupe_dun_employe__LIST.size(); ++k)
                             {
@@ -527,18 +594,16 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
                             a_payment_processing_info._designation = a_payment_processing_info._reference;
                             a_payment_processing_info._type_de_paiement = YerothERPAlertUtils::DECAISSEMENT_PAYEMENT_SALAIRE;
 
+                            a_payment_processing_info.save_Human_RESOURCE_payment_info_record();
 //                            a_payment_processing_info._paiement_INTITULE_DE_LA_LIGNE_BUDGETAIRE =
 //                                YerothERPAlertUtils::Get_INTITULE_DE_LA_LIGNE_BUDGETAIRE_FOR_GROUPE_DE_PAIE_Hr();
-                        }
+//                        }
 
                     }
                 }
             }
         }
     }
-
-
-
 
 //    if (_DIRECTORY_FULL_PATH_FOLDER_FOR_SUPPLIER_PAYMENT.isEmpty())
 //    {
@@ -556,3 +621,9 @@ void YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::do_payments_to_employee()
 
 
 }
+
+
+
+
+
+

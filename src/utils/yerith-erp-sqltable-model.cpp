@@ -330,7 +330,7 @@ bool YerithSqlTableModel::insertNewRecord(QSqlRecord  &record,
 //
 //      aCurFieldName.append(record.fieldName(k));
 //
-//      if (!YerothERPAlertUtils::isEqualCaseInsensitive(YerithDatabaseTableColumn::ID, aCurFieldName))
+//      if (!YerothERPAlertUtils::isEqualCaseInsensitive(YerothERPDatabaseTableColumn::ID, aCurFieldName))
 //      {
 //              if (!aCurFieldName.contains("date_"))
 //              {
@@ -365,7 +365,7 @@ bool YerithSqlTableModel::insertNewRecord(QSqlRecord  &record,
 //    SQL_UPDATE_STRING_COMMAND.remove(len - 2, 2);
 //
 //      SQL_UPDATE_STRING_COMMAND.append(QString(" WHERE %1 = '%2';")
-//                                                                              .arg(YerithDatabaseTableColumn::ID,
+//                                                                              .arg(YerothERPDatabaseTableColumn::ID,
 //                                                                                       dbFieldIDValue));
 //
 ////    QDEBUG_STRING_OUTPUT_2("SQL_UPDATE_STRING_COMMAND", SQL_UPDATE_STRING_COMMAND);

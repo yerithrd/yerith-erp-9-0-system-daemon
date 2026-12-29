@@ -7,6 +7,8 @@
 #include "yerith-erp-9-0-system-daemon-utils.hpp"
 
 
+#include "src/yerith-erp-9-0-system-daemon-runtime-pay.hpp"
+
 #include "src/yerith-erp-9-0-system-daemon-database.hpp"
 
 #include "src/utils/yerith-erp-database-table-column.hpp"
@@ -34,6 +36,10 @@
 QString YerothERPAlertUtils::_mainWorkingDirectory("");
 
 QString YerothERPAlertUtils::_logFileName("yerith-erp-9-0-system-daemon.log");
+
+
+const QString YerothERPAlertUtils::PREFIX_RECU_PAIEMENT_CLIENT("PAI-");
+
 
 const QString YerothERPAlertUtils::USERS("users");
 const QString YerothERPAlertUtils::TITRES("titres");
@@ -74,6 +80,102 @@ const QString YerothERPAlertUtils::SUPERIEUR(">");
 const QChar YerothERPAlertUtils::SLASH_CHAR('/');
 
 
+
+
+bool YerothERPAlertUtils::UPDATE_LIGNE_BUDGETAIRE(double    amount_to_update_Remove_OR_Add,
+                                                  bool      toRemove,
+                                                  QString   intitule_de_la_ligne_budgetaire)
+{
+    bool success = false;
+
+    if (0 != YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object)
+    {
+        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object->start_db_transaction();
+    }
+    else
+    {
+        return success;
+    }
+
+
+    QSqlRecord ligne_budgetaire_RECORD;
+
+    YerithSqlTableModel &lignes_budgetaires_TableModel =
+        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::getSqlTableModel_lignes_budgetaires();
+
+    lignes_budgetaires_TableModel
+            .yerithSetFilter_WITH_where_clause(
+                QString("%1 = '%2'")
+                .arg(YerothDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
+                     intitule_de_la_ligne_budgetaire));
+
+    int lignesBudgetairesRowCount =
+            lignes_budgetaires_TableModel.easySelect("src/utils/yerith-erp-9-0-system-daemon-utils.cpp", 110);
+
+    if (lignesBudgetairesRowCount > 0)
+    {
+        ligne_budgetaire_RECORD = lignes_budgetaires_TableModel.record(0);
+
+        QString montant_RESTANT_de_la_ligne_budgetaire =
+                GET_SQL_RECORD_DATA(ligne_budgetaire_RECORD,
+                                    YerothDatabaseTableColumn::montant_RESTANT_de_la_ligne_budgetaire);
+
+//        QDEBUG_STRING_OUTPUT_2_N("amount_to_update_Remove_OR_Add",
+//                                  amount_to_update_Remove_OR_Add);
+
+        int amount_result_to_update_Remove_OR_Add;
+
+        if (toRemove)
+        {
+//           QDEBUG_STRING_OUTPUT_1("toRemove");
+           amount_result_to_update_Remove_OR_Add = -1 * qFabs(amount_to_update_Remove_OR_Add);
+        }
+        else
+        {
+//            QDEBUG_STRING_OUTPUT_1("toAdd");
+            amount_result_to_update_Remove_OR_Add = qFabs(amount_to_update_Remove_OR_Add);
+        }
+
+        double NOUVEAU_montant_RESTANT_de_la_ligne_budgetaire =
+                montant_RESTANT_de_la_ligne_budgetaire.toDouble() + amount_result_to_update_Remove_OR_Add;
+
+//        QDEBUG_STRING_OUTPUT_2_N("NOUVEAU_montant_RESTANT_de_la_ligne_budgetaire",
+//                                  NOUVEAU_montant_RESTANT_de_la_ligne_budgetaire);
+
+
+        QString put_BACK_MONEY_on_BUDGET_LINE =
+                QString("UPDATE %1 SET %2='%3' where %4='%5'")
+                    .arg(YerothERPDatabase::LIGNES_BUDGETAIRES,
+                         YerothDatabaseTableColumn::montant_RESTANT_de_la_ligne_budgetaire,
+                         QString::number(NOUVEAU_montant_RESTANT_de_la_ligne_budgetaire),
+                         YerothDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
+                         intitule_de_la_ligne_budgetaire);
+
+        lignes_budgetaires_TableModel.resetFilter();
+
+        success = YerothERPAlertUtils::execQuery(put_BACK_MONEY_on_BUDGET_LINE);
+    }
+    else
+    {
+        lignes_budgetaires_TableModel.resetFilter();
+
+            QString msgBudgetLineNOT_FOUND =
+                    QObject::tr ("La LIGNE BUDGÉTAIRE '%1' est "
+                                 "inexistante dans la base de donnée!")
+                    .arg(intitule_de_la_ligne_budgetaire);
+
+
+        QDEBUG_STRING_OUTPUT_2("YerothERPAlertUtils::UPDATE_LIGNE_BUDGETAIRE", msgBudgetLineNOT_FOUND);
+    }
+
+
+    if (0 != YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object)
+    {
+        YERITH_ERP_3_0_SYSTEM_DAEMON_RUNTIME_PAY_HPP::_database_object->commit_db_transaction();
+    }
+
+    return success;
+}
 
 
 QString YerothERPAlertUtils::
@@ -118,7 +220,7 @@ QString YerothERPAlertUtils::Get_INTITULE_COMPTE_BANCAIRE_FOR_intitule_de_la_lig
 //
 //
 //    QString QUERY_intitule_du_compte_bancaire_LIGNE_BUDGETAIRE =
-//                YerothERPAlertUtils::generateSqlIs(YerithDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
+//                YerothERPAlertUtils::generateSqlIs(YerothDatabaseTableColumn::INTITULE_DE_LA_ligne_budgetaire,
 //                                           intitule_de_la_ligne_budgetaire);
 //
 //
@@ -137,7 +239,7 @@ QString YerothERPAlertUtils::Get_INTITULE_COMPTE_BANCAIRE_FOR_intitule_de_la_lig
 //
 //        result_INTITULE_DU_COMPTE_BANCAIRE =
 //            GET_SQL_RECORD_DATA(a_qsql_record,
-//                                YerithDatabaseTableColumn::INTITULE_DU_COMPTE_BANCAIRE);
+//                                YerothDatabaseTableColumn::INTITULE_DU_COMPTE_BANCAIRE);
 //
 //    }
 //
@@ -150,9 +252,9 @@ QString YerothERPAlertUtils::GET_LOCALISATION_FOR_EMPLOYEE_PAY_GROUP(const QStri
 {
 //	QString CUR_GET_employee_pay_group_LOCALISATION_ONLY =
 //        QString("select %1 from %2 where %3='%4'")
-//            .arg(YerithDatabaseTableColumn::LOCALISATION,
-//                 YerithDatabase::GROUPES_DE_PAIE_hr,
-//                 YerithDatabaseTableColumn::DESIGNATION,
+//            .arg(YerothDatabaseTableColumn::LOCALISATION,
+//                 YerothERPDatabase::GROUPES_DE_PAIE_hr,
+//                 YerothDatabaseTableColumn::DESIGNATION,
 //                 an_employee_PAY_GROUP);
 //
 //	QSqlQuery a_qsql_query;
